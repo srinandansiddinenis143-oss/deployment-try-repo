@@ -26,11 +26,21 @@ jobs:
       - name: Build
         run: npm run build --if-present
 
-  # TASK: add a deploy job here.
-  # It must:
-  #   - only run after the ci job passes (needs: ci)
-  #   - only run on pushes to main (if: github.ref == 'refs/heads/main')
-  #   - send an HTTP POST to the Render deploy hook stored in secrets:
-  #     curl --fail-with-body --show-error \
-  #       -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
-  #   - use runs-on: ubuntu-24.04
+  deploy:
+    runs-on: ubuntu-24.04
+    # Only deploy after CI passes...
+    needs: ci
+    # ...and only for pushes (merges) to main, never for pull requests.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL secret is not set" >&2
+            exit 1
+          fi
+          curl --fail-with-body --show-error \
+            -X POST "$RENDER_DEPLOY_HOOK_URL"
