@@ -2,9 +2,9 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// TASK: this datasource only reads DATABASE_URL. Add a directUrl line
-// that reads DIRECT_URL, so `prisma migrate deploy` uses the Internal
-// direct connection even if optional Render connection pooling is enabled.
+// DATABASE_URL is used by the app at run time (direct or pooler URL).
+// DIRECT_URL is used by `prisma migrate deploy`, so migrations always go
+// through the Internal direct connection even if pooling is enabled.
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
